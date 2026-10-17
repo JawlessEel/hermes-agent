@@ -4,7 +4,7 @@
  * when a terminal first opens.
  */
 export const TERMINAL_FONT_FAMILY =
-  "'JetBrains Mono', 'Cascadia Mono', 'Fira Code', 'MesloLGS NF', 'Source Code Pro', Menlo, Consolas, 'DejaVu Sans Mono', monospace";
+  "'SF Mono', Menlo, 'JetBrains Mono', 'Cascadia Mono', 'Fira Code', 'MesloLGS NF', 'Source Code Pro', Consolas, 'DejaVu Sans Mono', monospace";
 
 const BUNDLED_FACES = ["400", "700", "italic 400"].map(
   (descriptor) => `${descriptor} 1em 'JetBrains Mono'`,

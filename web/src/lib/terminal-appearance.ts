@@ -42,15 +42,18 @@ export function terminalTierWidthPx(host: HTMLElement | null): number {
 }
 
 export function terminalFontSizeForWidth(layoutWidthPx: number): number {
-  if (layoutWidthPx < 300) return 7;
-  if (layoutWidthPx < 360) return 8;
-  if (layoutWidthPx < 420) return 9;
-  if (layoutWidthPx < 520) return 10;
-  if (layoutWidthPx < 720) return 11;
-  if (layoutWidthPx < 1024) return 12;
-  return 14;
+  // Local readability floor (Ai_apps): denser default tiers were ~7–14px and
+  // smashed Poseidon/readable chat banners. Aim ~16–18px on desktop hosts.
+  if (layoutWidthPx < 300) return 12;
+  if (layoutWidthPx < 360) return 13;
+  if (layoutWidthPx < 420) return 14;
+  if (layoutWidthPx < 520) return 15;
+  if (layoutWidthPx < 720) return 16;
+  if (layoutWidthPx < 1024) return 17;
+  return 18;
 }
 
 export function terminalLineHeightForWidth(layoutWidthPx: number): number {
-  return layoutWidthPx < 1024 ? 1.02 : 1.15;
+  // Extra air between rows so banners/tool lists are not smashed together.
+  return layoutWidthPx < 1024 ? 1.28 : 1.4;
 }

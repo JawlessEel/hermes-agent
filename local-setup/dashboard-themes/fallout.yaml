@@ -1,0 +1,101 @@
+# Fallout Theme — Post-nuclear RobCo Amber Phosphor CRT aesthetic
+name: fallout
+label: Fallout Amber
+description: Post-nuclear retro-futuristic wasteland — RobCo amber phosphor CRT, atomic hazard gold, and vault charcoal
+palette:
+  background: { hex: "#14110A", alpha: 1 }
+  midground:  { hex: "#FFE8B8", alpha: 1 }
+  foreground: { hex: "#FFFFFF", alpha: 0 }
+  warmGlow: "rgba(255, 176, 0, 0.30)"
+  noiseOpacity: 0.20
+typography:
+  fontSans: '"Share Tech Mono", "VT323", "Inter", monospace'
+  fontMono: '"Share Tech Mono", "VT323", "Courier Prime", monospace'
+  baseSize: "18px"
+  lineHeight: "1.95"
+  letterSpacing: "0.075em"
+layout:
+  radius: "0.35rem"
+  density: spacious
+terminalBackground: "#0C0A06"
+terminalForeground: "#FFB000"
+seriesColors:
+  inputTokenAccent: "#FFB000"   # Amber Phosphor
+  outputTokenAccent: "#84CC16"  # Wasteland Rad-Green
+colorOverrides:
+  mutedForeground: "#FCD34D"
+  cardForeground: "#FFE8B8"
+  popoverForeground: "#FFE8B8"
+  border: "#FFB000"
+  accent: "#2A2010"
+  accentForeground: "#FFB000"
+  ring: "#FFB000"
+  success: "#84CC16"
+  warning: "#F97316"
+customCSS: |
+  html, body {
+    -webkit-font-smoothing: subpixel-antialiased !important;
+    text-rendering: optimizeLegibility;
+    font-weight: 500 !important;
+    letter-spacing: 0.075em !important;
+    word-spacing: 0.08em !important;
+    line-height: 1.95 !important;
+    background-color: #14110A !important;
+    color: #FFE8B8 !important;
+  }
+  p, li, span, div, td, input, textarea { font-weight: 500; font-family: "Share Tech Mono", "VT323", monospace !important; }
+  h1, h2, h3, h4, strong, b, th, label, button, [role="button"], nav, aside {
+    font-weight: 600 !important;
+    letter-spacing: 0.085em !important;
+    text-transform: uppercase;
+  }
+  body::before {
+    content: "";
+    display: block;
+    height: 3px;
+    width: 100%;
+    background: linear-gradient(90deg, #FFB000 0%, #FCD34D 50%, #F97316 100%);
+    position: fixed;
+    top: 0;
+    left: 0;
+    z-index: 9999;
+  }
+  h1, a, .text-primary { color: #FFB000 !important; }
+  h2, blockquote { color: #FCD34D !important; }
+  h3, time, .text-xs { color: #F97316 !important; font-weight: 600 !important; }
+  :not(pre) > code {
+    color: #FFB000 !important;
+    background: rgba(255, 176, 0, 0.15) !important;
+    border: 1px solid rgba(255, 176, 0, 0.45) !important;
+    padding: 0.15rem 0.45rem !important;
+    border-radius: 0.25rem !important;
+  }
+  pre {
+    background: #0C0A06 !important;
+    border-left: 4px solid #FFB000 !important;
+    border: 1px solid rgba(255, 176, 0, 0.45) !important;
+    color: #FFE8B8 !important;
+  }
+  .hermes-chat-xterm-host, .hermes-chat-xterm-host .xterm, .xterm, .xterm-viewport, .xterm-screen {
+    background-color: #0C0A06 !important;
+    color: #FFB000 !important;
+    font-size: 19px !important;
+    font-weight: 500 !important;
+    line-height: 1.55 !important;
+  }
+  .xterm-rows {
+    letter-spacing: 0.075em !important;
+    word-spacing: 0.08em !important;
+    line-height: 1.55 !important;
+    font-weight: 500 !important;
+    color: #FFB000 !important;
+  }
+  aside, nav {
+    background-color: #1A160D !important;
+    border-color: #FFB000 !important;
+    color: #FFE8B8 !important;
+  }
+  #chat-side-panel {
+    background-color: #1A160D !important;
+    border-left: 2px solid #FFB000 !important;
+  }

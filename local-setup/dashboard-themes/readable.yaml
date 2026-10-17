@@ -1,0 +1,238 @@
+# Gemini High-Contrast Readability Theme — Thicker fonts, wide spacing, 6-color coding.
+# Bright, non-white chat text (ice-cyan #7DD3FC) + high-visibility pastel accents (no dark blues).
+name: readable
+label: Gemini Readable
+description: Gemini dark theme with thick medium/semibold fonts, wide letter/line spacing, bright non-white chat font, and high-visibility Blue/Cyan/Magenta/Green/Yellow/Orange accents
+palette:
+  background: { hex: "#0B0F19", alpha: 1 }
+  # Soft ice-cyan primary text — bright, easy to see, but not harsh white
+  midground:  { hex: "#BAE6FD", alpha: 1 }
+  foreground: { hex: "#7DD3FC", alpha: 0 }
+  # Soothing Gemini cyan ambient glow
+  warmGlow: "rgba(56, 189, 248, 0.20)"
+  noiseOpacity: 0.12
+typography:
+  fontSans: '"Inter", "SF Pro Display", -apple-system, BlinkMacSystemFont, "Segoe UI", system-ui, sans-serif'
+  fontMono: '"JetBrains Mono", "SF Mono", "Fira Code", Menlo, ui-monospace, monospace'
+  baseSize: "18px"
+  lineHeight: "1.95"
+  letterSpacing: "0.065em"
+layout:
+  radius: "0.75rem"
+  density: spacious
+# Chat/terminal pane — soft bright ice cyan font (not white, no dark blues)
+terminalBackground: "#080B12"
+terminalForeground: "#7DD3FC"
+seriesColors:
+  inputTokenAccent: "#38BDF8"   # Cyan
+  outputTokenAccent: "#34D399"  # Green
+colorOverrides:
+  mutedForeground: "#93C5FD"    # Soft sky blue (replaces dark blues)
+  cardForeground: "#BAE6FD"
+  popoverForeground: "#BAE6FD"
+  border: "#38BDF8"
+  accent: "#1E293B"
+  accentForeground: "#60A5FA"   # Blue
+  ring: "#38BDF8"               # Cyan
+  success: "#34D399"            # Green
+  warning: "#FACC15"            # Yellow
+customCSS: |
+  /* 1. THICKER FONTS & WIDER LETTER/WORD SPACING */
+  html, body {
+    -webkit-font-smoothing: subpixel-antialiased !important;
+    -moz-osx-font-smoothing: auto !important;
+    text-rendering: optimizeLegibility;
+    font-weight: 500 !important;
+    letter-spacing: 0.065em !important;
+    word-spacing: 0.08em !important;
+    line-height: 1.95 !important;
+    background-color: #0B0F19 !important;
+    color: #BAE6FD !important;
+  }
+
+  p, li, span, div, td, input, textarea {
+    font-weight: 500;
+  }
+
+  h1, h2, h3, h4, strong, b, th, label, button, [role="button"], nav, aside {
+    font-weight: 600 !important;
+    letter-spacing: 0.07em !important;
+  }
+
+  /* 2. GEMINI 6-COLOR SPECTRUM (BLUE, CYAN, MAGENTA, GREEN, YELLOW, ORANGE) */
+  body::before {
+    content: "";
+    display: block;
+    height: 3px;
+    width: 100%;
+    background: linear-gradient(90deg, #60A5FA 0%, #38BDF8 20%, #E879F9 42%, #34D399 64%, #FACC15 82%, #FB923C 100%);
+    position: fixed;
+    top: 0;
+    left: 0;
+    z-index: 9999;
+  }
+
+  /* Blue (#60A5FA): Primary headings & links */
+  h1, a, .text-primary {
+    color: #60A5FA !important;
+  }
+  a:hover {
+    color: #38BDF8 !important;
+    text-decoration: underline;
+  }
+
+  /* Magenta (#E879F9): H2 subheadings & blockquotes */
+  h2, blockquote {
+    color: #E879F9 !important;
+  }
+  blockquote {
+    border-left: 4px solid #E879F9 !important;
+    background: rgba(232, 121, 249, 0.08) !important;
+    padding: 0.6rem 1rem !important;
+    border-radius: 0.5rem !important;
+  }
+
+  /* Yellow (#FACC15): H3 headings & timestamps */
+  h3, time, .text-xs {
+    color: #FACC15 !important;
+    font-size: 0.85rem !important;
+    font-weight: 600 !important;
+    letter-spacing: 0.06em !important;
+  }
+
+  /* Cyan (#38BDF8): Inline code & active focus */
+  :not(pre) > code {
+    color: #38BDF8 !important;
+    background: rgba(56, 189, 248, 0.12) !important;
+    border: 1px solid rgba(56, 189, 248, 0.4) !important;
+    padding: 0.15rem 0.45rem !important;
+    border-radius: 0.375rem !important;
+    font-weight: 600 !important;
+  }
+
+  /* Green (#34D399): Code blocks & list markers */
+  pre {
+    background: #0F172A !important;
+    border: 1px solid rgba(52, 211, 153, 0.4) !important;
+    border-left: 4px solid #34D399 !important;
+    color: #BAE6FD !important;
+    padding: 1rem 1.25rem !important;
+    border-radius: 0.65rem !important;
+    margin: 0.9rem 0 !important;
+  }
+  ul > li::marker, ol > li::marker {
+    color: #34D399 !important;
+    font-weight: 700 !important;
+  }
+
+  /* Orange (#FB923C): Sidebar titles & action badges */
+  #chat-side-panel .text-display,
+  aside h2, aside h3, nav h2, nav h3 {
+    color: #FB923C !important;
+    font-weight: 700 !important;
+    letter-spacing: 0.08em !important;
+    text-transform: uppercase;
+  }
+
+  /* 3. LIFT DARK BLUES — HIGH VISIBILITY SOFT SKY / CYAN TEXT */
+  .text-muted-foreground {
+    color: #93C5FD !important; /* Replaces dark navy #44638F with visible soft sky */
+  }
+  [class*="opacity-50"], [class*="opacity-60"], [class*="opacity-70"] {
+    opacity: 0.95 !important;
+  }
+  [class*="text-foreground/"], [class*="text-midground/"] {
+    color: #BAE6FD !important;
+  }
+
+  aside, nav {
+    background-color: #0E1422 !important;
+    border-color: #38BDF8 !important;
+    color: #BAE6FD !important;
+    letter-spacing: 0.055em !important;
+  }
+
+  .prose, .prose p, .prose li, .markdown-body, .whitespace-pre-wrap, [class*="break-words"] {
+    line-height: 2.0 !important;
+    letter-spacing: 0.06em !important;
+    word-spacing: 0.08em !important;
+    font-weight: 500 !important;
+    color: #BAE6FD !important;
+  }
+  .prose p, .markdown-body p { margin-bottom: 1.15em !important; }
+  .prose li, .markdown-body li { margin-bottom: 0.6em !important; }
+  pre, code, .font-mono {
+    line-height: 1.85 !important;
+    letter-spacing: 0.055em !important;
+    font-weight: 500 !important;
+  }
+
+  main .space-y-1 > :not([hidden]) ~ :not([hidden]) { margin-top: 0.65rem !important; }
+  main .space-y-2 > :not([hidden]) ~ :not([hidden]) { margin-top: 1.0rem !important; }
+  main .space-y-3 > :not([hidden]) ~ :not([hidden]) { margin-top: 1.35rem !important; }
+  main .space-y-4 > :not([hidden]) ~ :not([hidden]) { margin-top: 1.75rem !important; }
+
+  /* 4. CHAT TERMINAL (XTERM) — BRIGHT ICE CYAN, NOT WHITE, NO DARK BLUES */
+  .hermes-chat-xterm-host,
+  .hermes-chat-xterm-host .xterm,
+  .xterm, .xterm-viewport, .xterm-screen {
+    background-color: #080B12 !important;
+    color: #7DD3FC !important; /* Bright soothing ice cyan */
+    font-size: 19px !important;
+    font-weight: 500 !important;
+    line-height: 1.55 !important;
+  }
+  .xterm-rows {
+    letter-spacing: 0.075em !important;
+    word-spacing: 0.08em !important;
+    line-height: 1.55 !important;
+    font-weight: 500 !important;
+    color: #7DD3FC !important;
+  }
+  .xterm-char-measure-element,
+  .xterm-helpers textarea {
+    font-size: 19px !important;
+    font-weight: 500 !important;
+    letter-spacing: 0.075em !important;
+    line-height: 1.55 !important;
+  }
+
+  /* 5. RIGHT-SIDE CHAT SESSIONS PANEL */
+  #chat-side-panel {
+    background-color: #0E1422 !important;
+    border-left: 2px solid #38BDF8 !important;
+  }
+  #chat-side-panel,
+  #chat-side-panel .text-text-secondary,
+  #chat-side-panel .text-muted-foreground {
+    color: #BAE6FD !important;
+    font-weight: 500 !important;
+  }
+  #chat-side-panel .text-text-tertiary,
+  #chat-side-panel [class*="text-[0.6875rem]"] {
+    color: #FACC15 !important;
+    font-size: 0.8rem !important;
+    font-weight: 600 !important;
+    opacity: 1 !important;
+  }
+  #chat-side-panel button,
+  #chat-side-panel [role="button"],
+  #chat-side-panel .truncate {
+    color: #BAE6FD !important;
+    font-weight: 600 !important;
+    padding-top: 0.45rem !important;
+    padding-bottom: 0.45rem !important;
+    border-left: 3px solid transparent;
+  }
+  #chat-side-panel button:hover,
+  #chat-side-panel [role="button"]:hover {
+    background-color: rgba(96, 165, 250, 0.14) !important;
+    border-left: 3px solid #38BDF8 !important;
+    color: #38BDF8 !important;
+  }
+  #chat-side-panel [aria-selected="true"],
+  #chat-side-panel [data-state="active"] {
+    background-color: rgba(232, 121, 249, 0.14) !important;
+    border-left: 3px solid #E879F9 !important;
+    color: #E879F9 !important;
+  }

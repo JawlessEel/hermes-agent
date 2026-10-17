@@ -521,7 +521,7 @@ export default function ChatPage({ isActive = true }: { isActive?: boolean }) {
       fontFamily: TERMINAL_FONT_FAMILY,
       fontSize: terminalFontSizeForWidth(tierW0),
       lineHeight: terminalLineHeightForWidth(tierW0),
-      letterSpacing: 0,
+      letterSpacing: 1,
       fontWeight: "400",
       fontWeightBold: "700",
       macOptionIsMeta: true,

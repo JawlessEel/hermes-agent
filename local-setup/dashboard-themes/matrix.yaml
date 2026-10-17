@@ -1,0 +1,101 @@
+# Matrix Theme — 1999 Cyberpunk Digital Rain & Operator Terminal
+name: matrix
+label: The Matrix
+description: The Matrix — digital rain cyber-green, void black terminal canvas, and phosphorescent hacker glyphs
+palette:
+  background: { hex: "#020602", alpha: 1 }
+  midground:  { hex: "#E2FCEF", alpha: 1 }
+  foreground: { hex: "#FFFFFF", alpha: 0 }
+  warmGlow: "rgba(0, 255, 65, 0.35)"
+  noiseOpacity: 0.25
+typography:
+  fontSans: '"JetBrains Mono", "Fira Code", monospace'
+  fontMono: '"JetBrains Mono", "Fira Code", "Consolas", monospace'
+  baseSize: "18px"
+  lineHeight: "1.95"
+  letterSpacing: "0.075em"
+layout:
+  radius: "0.25rem"
+  density: spacious
+terminalBackground: "#010401"
+terminalForeground: "#00FF41"
+seriesColors:
+  inputTokenAccent: "#00FF41"   # Matrix Digital Green
+  outputTokenAccent: "#A7F3D0"  # White-Hot Green Spark
+colorOverrides:
+  mutedForeground: "#4ADE80"
+  cardForeground: "#E2FCEF"
+  popoverForeground: "#E2FCEF"
+  border: "#00FF41"
+  accent: "#061A08"
+  accentForeground: "#00FF41"
+  ring: "#00FF41"
+  success: "#00FF41"
+  warning: "#BEF264"
+customCSS: |
+  html, body {
+    -webkit-font-smoothing: subpixel-antialiased !important;
+    text-rendering: optimizeLegibility;
+    font-weight: 500 !important;
+    letter-spacing: 0.075em !important;
+    word-spacing: 0.08em !important;
+    line-height: 1.95 !important;
+    background-color: #020602 !important;
+    color: #E2FCEF !important;
+  }
+  p, li, span, div, td, input, textarea { font-weight: 500; font-family: "JetBrains Mono", monospace !important; }
+  h1, h2, h3, h4, strong, b, th, label, button, [role="button"], nav, aside {
+    font-weight: 600 !important;
+    letter-spacing: 0.085em !important;
+    text-transform: uppercase;
+  }
+  body::before {
+    content: "";
+    display: block;
+    height: 3px;
+    width: 100%;
+    background: linear-gradient(90deg, #008F11 0%, #00FF41 50%, #A7F3D0 100%);
+    position: fixed;
+    top: 0;
+    left: 0;
+    z-index: 9999;
+  }
+  h1, a, .text-primary { color: #00FF41 !important; }
+  h2, blockquote { color: #A7F3D0 !important; }
+  h3, time, .text-xs { color: #BEF264 !important; font-weight: 600 !important; }
+  :not(pre) > code {
+    color: #00FF41 !important;
+    background: rgba(0, 255, 65, 0.15) !important;
+    border: 1px solid rgba(0, 255, 65, 0.45) !important;
+    padding: 0.15rem 0.45rem !important;
+    border-radius: 0.25rem !important;
+  }
+  pre {
+    background: #010401 !important;
+    border-left: 4px solid #00FF41 !important;
+    border: 1px solid rgba(0, 255, 65, 0.45) !important;
+    color: #E2FCEF !important;
+  }
+  .hermes-chat-xterm-host, .hermes-chat-xterm-host .xterm, .xterm, .xterm-viewport, .xterm-screen {
+    background-color: #010401 !important;
+    color: #00FF41 !important;
+    font-size: 19px !important;
+    font-weight: 500 !important;
+    line-height: 1.55 !important;
+  }
+  .xterm-rows {
+    letter-spacing: 0.075em !important;
+    word-spacing: 0.08em !important;
+    line-height: 1.55 !important;
+    font-weight: 500 !important;
+    color: #00FF41 !important;
+  }
+  aside, nav {
+    background-color: #081408 !important;
+    border-color: #00FF41 !important;
+    color: #E2FCEF !important;
+  }
+  #chat-side-panel {
+    background-color: #081408 !important;
+    border-left: 2px solid #00FF41 !important;
+  }

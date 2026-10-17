@@ -1,0 +1,101 @@
+# Pip-Boy Theme — RobCo Pip-Boy 3000 Green Phosphor CRT aesthetic
+name: pipboy
+label: Pip-Boy Green
+description: Vault-Tec Pip-Boy 3000 — iconic green phosphor CRT monitor, scanline aesthetics, and tactical monochrome HUD
+palette:
+  background: { hex: "#051208", alpha: 1 }
+  midground:  { hex: "#DCFCE7", alpha: 1 }
+  foreground: { hex: "#FFFFFF", alpha: 0 }
+  warmGlow: "rgba(34, 197, 94, 0.32)"
+  noiseOpacity: 0.22
+typography:
+  fontSans: '"Share Tech Mono", "JetBrains Mono", "Courier Prime", monospace'
+  fontMono: '"Share Tech Mono", "JetBrains Mono", monospace'
+  baseSize: "18px"
+  lineHeight: "1.95"
+  letterSpacing: "0.075em"
+layout:
+  radius: "0.35rem"
+  density: spacious
+terminalBackground: "#020A04"
+terminalForeground: "#22C55E"
+seriesColors:
+  inputTokenAccent: "#22C55E"   # Phosphor Green
+  outputTokenAccent: "#86EFAC"  # Mint Green Glow
+colorOverrides:
+  mutedForeground: "#86EFAC"
+  cardForeground: "#DCFCE7"
+  popoverForeground: "#DCFCE7"
+  border: "#22C55E"
+  accent: "#0D2E14"
+  accentForeground: "#86EFAC"
+  ring: "#22C55E"
+  success: "#4ADE80"
+  warning: "#F59E0B"
+customCSS: |
+  html, body {
+    -webkit-font-smoothing: subpixel-antialiased !important;
+    text-rendering: optimizeLegibility;
+    font-weight: 500 !important;
+    letter-spacing: 0.075em !important;
+    word-spacing: 0.08em !important;
+    line-height: 1.95 !important;
+    background-color: #051208 !important;
+    color: #DCFCE7 !important;
+  }
+  p, li, span, div, td, input, textarea { font-weight: 500; font-family: "Share Tech Mono", monospace !important; }
+  h1, h2, h3, h4, strong, b, th, label, button, [role="button"], nav, aside {
+    font-weight: 600 !important;
+    letter-spacing: 0.085em !important;
+    text-transform: uppercase;
+  }
+  body::before {
+    content: "";
+    display: block;
+    height: 3px;
+    width: 100%;
+    background: linear-gradient(90deg, #16A34A 0%, #22C55E 50%, #86EFAC 100%);
+    position: fixed;
+    top: 0;
+    left: 0;
+    z-index: 9999;
+  }
+  h1, a, .text-primary { color: #22C55E !important; }
+  h2, blockquote { color: #86EFAC !important; }
+  h3, time, .text-xs { color: #F59E0B !important; font-weight: 600 !important; }
+  :not(pre) > code {
+    color: #22C55E !important;
+    background: rgba(34, 197, 94, 0.15) !important;
+    border: 1px solid rgba(34, 197, 94, 0.45) !important;
+    padding: 0.15rem 0.45rem !important;
+    border-radius: 0.25rem !important;
+  }
+  pre {
+    background: #020A04 !important;
+    border-left: 4px solid #22C55E !important;
+    border: 1px solid rgba(34, 197, 94, 0.45) !important;
+    color: #DCFCE7 !important;
+  }
+  .hermes-chat-xterm-host, .hermes-chat-xterm-host .xterm, .xterm, .xterm-viewport, .xterm-screen {
+    background-color: #020A04 !important;
+    color: #22C55E !important;
+    font-size: 19px !important;
+    font-weight: 500 !important;
+    line-height: 1.55 !important;
+  }
+  .xterm-rows {
+    letter-spacing: 0.075em !important;
+    word-spacing: 0.08em !important;
+    line-height: 1.55 !important;
+    font-weight: 500 !important;
+    color: #22C55E !important;
+  }
+  aside, nav {
+    background-color: #0B1C0F !important;
+    border-color: #22C55E !important;
+    color: #DCFCE7 !important;
+  }
+  #chat-side-panel {
+    background-color: #0B1C0F !important;
+    border-left: 2px solid #22C55E !important;
+  }

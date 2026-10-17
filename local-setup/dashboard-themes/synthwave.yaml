@@ -1,0 +1,100 @@
+# Synthwave Theme — 80s neon retrowave aesthetic
+name: synthwave
+label: Synthwave
+description: 80s neon retro aesthetic — hot pink, electric cyan, and sunset violet
+palette:
+  background: { hex: "#120B24", alpha: 1 }
+  midground:  { hex: "#FFE6FA", alpha: 1 }
+  foreground: { hex: "#FFFFFF", alpha: 0 }
+  warmGlow: "rgba(255, 42, 133, 0.28)"
+  noiseOpacity: 0.15
+typography:
+  fontSans: '"Inter", "SF Pro Display", -apple-system, sans-serif'
+  fontMono: '"Fira Code", "JetBrains Mono", "SF Mono", monospace'
+  baseSize: "18px"
+  lineHeight: "1.95"
+  letterSpacing: "0.065em"
+layout:
+  radius: "0.75rem"
+  density: spacious
+terminalBackground: "#0D0718"
+terminalForeground: "#00F0FF"
+seriesColors:
+  inputTokenAccent: "#00F0FF"   # Electric Cyan
+  outputTokenAccent: "#FF2A85"  # Neon Hot Pink
+colorOverrides:
+  mutedForeground: "#C084FC"
+  cardForeground: "#FFE6FA"
+  popoverForeground: "#FFE6FA"
+  border: "#FF2A85"
+  accent: "#26134B"
+  accentForeground: "#00F0FF"
+  ring: "#00F0FF"
+  success: "#05FFA1"
+  warning: "#FFE600"
+customCSS: |
+  html, body {
+    -webkit-font-smoothing: subpixel-antialiased !important;
+    text-rendering: optimizeLegibility;
+    font-weight: 500 !important;
+    letter-spacing: 0.065em !important;
+    word-spacing: 0.08em !important;
+    line-height: 1.95 !important;
+    background-color: #120B24 !important;
+    color: #FFE6FA !important;
+  }
+  p, li, span, div, td, input, textarea { font-weight: 500; }
+  h1, h2, h3, h4, strong, b, th, label, button, [role="button"], nav, aside {
+    font-weight: 600 !important;
+    letter-spacing: 0.07em !important;
+  }
+  body::before {
+    content: "";
+    display: block;
+    height: 3px;
+    width: 100%;
+    background: linear-gradient(90deg, #FF2A85 0%, #9D4EDD 25%, #00F0FF 50%, #05FFA1 75%, #FFE600 100%);
+    position: fixed;
+    top: 0;
+    left: 0;
+    z-index: 9999;
+  }
+  h1, a, .text-primary { color: #00F0FF !important; }
+  h2, blockquote { color: #FF2A85 !important; }
+  h3, time, .text-xs { color: #FFE600 !important; font-weight: 600 !important; }
+  :not(pre) > code {
+    color: #00F0FF !important;
+    background: rgba(0, 240, 255, 0.15) !important;
+    border: 1px solid rgba(0, 240, 255, 0.45) !important;
+    padding: 0.15rem 0.45rem !important;
+    border-radius: 0.375rem !important;
+  }
+  pre {
+    background: #0D0718 !important;
+    border-left: 4px solid #FF2A85 !important;
+    border: 1px solid rgba(255, 42, 133, 0.45) !important;
+    color: #FFE6FA !important;
+  }
+  .hermes-chat-xterm-host, .hermes-chat-xterm-host .xterm, .xterm, .xterm-viewport, .xterm-screen {
+    background-color: #0D0718 !important;
+    color: #00F0FF !important;
+    font-size: 19px !important;
+    font-weight: 500 !important;
+    line-height: 1.55 !important;
+  }
+  .xterm-rows {
+    letter-spacing: 0.075em !important;
+    word-spacing: 0.08em !important;
+    line-height: 1.55 !important;
+    font-weight: 500 !important;
+    color: #00F0FF !important;
+  }
+  aside, nav {
+    background-color: #170E30 !important;
+    border-color: #FF2A85 !important;
+    color: #FFE6FA !important;
+  }
+  #chat-side-panel {
+    background-color: #170E30 !important;
+    border-left: 2px solid #FF2A85 !important;
+  }
