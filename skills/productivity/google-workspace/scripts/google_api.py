@@ -23,10 +23,13 @@ Usage:
 import argparse
 import base64
 import json
+import mimetypes
 import os
+import re
 import shutil
 import subprocess
 import sys
+import urllib.request
 from datetime import datetime, timedelta, timezone, UTC
 from email.mime.text import MIMEText
 from pathlib import Path
@@ -85,6 +88,220 @@ def _gws_binary() -> str | None:
     if override:
         return override
     return shutil.which("gws")
+
+
+def _mcp_url() -> str:
+    val = os.getenv("HERMES_GWS_MCP_URL", "http://127.0.0.1:8799/mcp").strip()
+    return "" if val.lower() in ("", "off", "0", "false", "none") else val
+
+
+def _mcp_email() -> str:
+    return os.getenv("HERMES_GWS_EMAIL", "jawlesseel@gmail.com").strip()
+
+
+def _mcp_parse_http_response(resp) -> dict:
+    ct = (resp.headers.get("Content-Type") or "").lower()
+    raw_text = resp.read().decode("utf-8", errors="replace")
+    if "text/event-stream" in ct:
+        for line in raw_text.splitlines():
+            if line.startswith("data:"):
+                payload = line[5:].strip()
+                if payload:
+                    try:
+                        return json.loads(payload)
+                    except json.JSONDecodeError:
+                        continue
+        raise RuntimeError("Empty SSE response from Google Workspace MCP")
+    return json.loads(raw_text) if raw_text.strip() else {}
+
+
+def _mcp_call(tool_name: str, arguments: dict) -> str:
+    url = _mcp_url()
+    if not url:
+        raise RuntimeError("HERMES_GWS_MCP_URL is disabled")
+    hdrs = {"Accept": "application/json, text/event-stream", "Content-Type": "application/json"}
+    init_body = json.dumps({
+        "jsonrpc": "2.0",
+        "id": 1,
+        "method": "initialize",
+        "params": {
+            "protocolVersion": "2025-06-18",
+            "capabilities": {},
+            "clientInfo": {"name": "hermes-google-api", "version": "1.0"},
+        },
+    }).encode("utf-8")
+    req = urllib.request.Request(url, data=init_body, headers=hdrs, method="POST")
+    with urllib.request.urlopen(req, timeout=30) as resp:
+        sid = resp.headers.get("mcp-session-id") or resp.headers.get("Mcp-Session-Id") or ""
+        _mcp_parse_http_response(resp)
+    if sid:
+        hdrs["Mcp-Session-Id"] = sid
+    notif_body = json.dumps({"jsonrpc": "2.0", "method": "notifications/initialized"}).encode("utf-8")
+    with urllib.request.urlopen(urllib.request.Request(url, data=notif_body, headers=hdrs, method="POST"), timeout=15):
+        pass
+    call_body = json.dumps({
+        "jsonrpc": "2.0",
+        "id": 2,
+        "method": "tools/call",
+        "params": {"name": tool_name, "arguments": arguments},
+    }).encode("utf-8")
+    with urllib.request.urlopen(urllib.request.Request(url, data=call_body, headers=hdrs, method="POST"), timeout=60) as resp:
+        data = _mcp_parse_http_response(resp)
+    if "error" in data:
+        raise RuntimeError(f"gws.{tool_name} RPC error: {data['error']}")
+    result = data.get("result") or {}
+    parts = [c.get("text", "") for c in (result.get("content") or []) if isinstance(c, dict) and c.get("type") == "text"]
+    text = "\n".join(parts).strip()
+    if result.get("isError"):
+        raise RuntimeError(f"gws.{tool_name} failed: {text[:250]}")
+    return text
+
+
+def _try_mcp_dispatch(args: argparse.Namespace) -> bool:
+    if _gws_binary() or not _mcp_url():
+        return False
+    email = _mcp_email()
+    cmd = getattr(args, "func", None)
+    if cmd is gmail_search:
+        txt = _mcp_call("search_gmail_messages", {"user_google_email": email, "query": args.query, "page_size": args.max})
+        print(json.dumps({"mcp_tool": "search_gmail_messages", "raw": txt}, indent=2, ensure_ascii=False))
+        return True
+    if cmd is gmail_get:
+        txt = _mcp_call("get_gmail_message_content", {"user_google_email": email, "message_id": args.message_id})
+        print(json.dumps({"id": args.message_id, "mcp_tool": "get_gmail_message_content", "raw": txt}, indent=2, ensure_ascii=False))
+        return True
+    if cmd is gmail_send:
+        payload = {"user_google_email": email, "to": args.to, "subject": args.subject, "body": args.body}
+        if getattr(args, "cc", None):
+            payload["cc"] = args.cc
+        txt = _mcp_call("send_gmail_message", payload)
+        print(json.dumps({"status": "sent", "mcp_tool": "send_gmail_message", "raw": txt}, indent=2, ensure_ascii=False))
+        return True
+    if cmd is gmail_reply:
+        orig = _mcp_call("get_gmail_message_content", {"user_google_email": email, "message_id": args.message_id})
+        subj_m = re.search(r"(?im)^Subject:\s*(.+)$", orig)
+        from_m = re.search(r"(?im)^From:\s*(.+)$", orig)
+        subj = subj_m.group(1).strip() if subj_m else ""
+        if subj and not subj.lower().startswith("re:"):
+            subj = f"Re: {subj}"
+        to_addr = from_m.group(1).strip() if from_m else ""
+        txt = _mcp_call("send_gmail_message", {
+            "user_google_email": email,
+            "to": to_addr,
+            "subject": subj or "Re:",
+            "body": args.body,
+            "in_reply_to": args.message_id,
+        })
+        print(json.dumps({"status": "sent", "mcp_tool": "send_gmail_message", "raw": txt}, indent=2, ensure_ascii=False))
+        return True
+    if cmd is gmail_labels:
+        txt = _mcp_call("list_gmail_labels", {"user_google_email": email})
+        print(json.dumps({"mcp_tool": "list_gmail_labels", "raw": txt}, indent=2, ensure_ascii=False))
+        return True
+    if cmd is gmail_modify:
+        payload = {"user_google_email": email, "message_id": args.message_id}
+        if args.add_labels:
+            payload["add_label_ids"] = args.add_labels.split(",")
+        if args.remove_labels:
+            payload["remove_label_ids"] = args.remove_labels.split(",")
+        txt = _mcp_call("modify_gmail_message_labels", payload)
+        print(json.dumps({"id": args.message_id, "mcp_tool": "modify_gmail_message_labels", "raw": txt}, indent=2, ensure_ascii=False))
+        return True
+    if cmd is drive_search:
+        txt = _mcp_call("search_drive_files", {"user_google_email": email, "query": args.query, "page_size": args.max})
+        print(json.dumps({"mcp_tool": "search_drive_files", "raw": txt}, indent=2, ensure_ascii=False))
+        return True
+    if cmd is drive_get:
+        txt = _mcp_call("get_drive_file_content", {"user_google_email": email, "file_id": args.file_id})
+        print(json.dumps({"id": args.file_id, "mcp_tool": "get_drive_file_content", "raw": txt}, indent=2, ensure_ascii=False))
+        return True
+    if cmd is drive_upload:
+        p = Path(args.file_path)
+        if not p.exists():
+            print(f"File not found: {args.file_path}", file=sys.stderr)
+            sys.exit(1)
+        payload = {
+            "user_google_email": email,
+            "file_name": args.name or p.name,
+            "mime_type": mimetypes.guess_type(p.name)[0] or "application/octet-stream",
+            "base64_content": base64.b64encode(p.read_bytes()).decode("ascii"),
+        }
+        if args.folder:
+            payload["folder_id"] = args.folder
+        txt = _mcp_call("create_drive_file", payload)
+        print(json.dumps({"mcp_tool": "create_drive_file", "raw": txt}, indent=2, ensure_ascii=False))
+        return True
+    if cmd is drive_download:
+        txt = _mcp_call("get_drive_file_download_url", {"user_google_email": email, "file_id": args.file_id})
+        print(json.dumps({"id": args.file_id, "mcp_tool": "get_drive_file_download_url", "raw": txt}, indent=2, ensure_ascii=False))
+        return True
+    if cmd is drive_create_folder:
+        payload = {"user_google_email": email, "folder_name": args.name}
+        if args.parent:
+            payload["parent_folder_id"] = args.parent
+        txt = _mcp_call("create_drive_folder", payload)
+        print(json.dumps({"mcp_tool": "create_drive_folder", "raw": txt}, indent=2, ensure_ascii=False))
+        return True
+    if cmd is drive_share:
+        txt = _mcp_call("manage_drive_access", {
+            "user_google_email": email,
+            "file_id": args.file_id,
+            "action": "grant",
+            "role": args.role,
+            "share_with": args.email or "",
+            "share_type": "anyone" if args.anyone else "user",
+        })
+        print(json.dumps({"id": args.file_id, "mcp_tool": "manage_drive_access", "raw": txt}, indent=2, ensure_ascii=False))
+        return True
+    if cmd is drive_delete:
+        txt = _mcp_call("update_drive_file", {"user_google_email": email, "file_id": args.file_id, "trashed": True})
+        print(json.dumps({"id": args.file_id, "mcp_tool": "update_drive_file", "raw": txt}, indent=2, ensure_ascii=False))
+        return True
+    if cmd is sheets_get:
+        txt = _mcp_call("read_sheet_values", {"user_google_email": email, "spreadsheet_id": args.sheet_id, "range_name": args.range})
+        print(json.dumps({"mcp_tool": "read_sheet_values", "raw": txt}, indent=2, ensure_ascii=False))
+        return True
+    if cmd is sheets_update:
+        txt = _mcp_call("modify_sheet_values", {
+            "user_google_email": email,
+            "spreadsheet_id": args.sheet_id,
+            "range_name": args.range,
+            "values": json.loads(args.values),
+        })
+        print(json.dumps({"mcp_tool": "modify_sheet_values", "raw": txt}, indent=2, ensure_ascii=False))
+        return True
+    if cmd is sheets_append:
+        txt = _mcp_call("modify_sheet_values", {
+            "user_google_email": email,
+            "spreadsheet_id": args.sheet_id,
+            "range_name": args.range,
+            "values": json.loads(args.values),
+        })
+        print(json.dumps({"mcp_tool": "modify_sheet_values", "raw": txt}, indent=2, ensure_ascii=False))
+        return True
+    if cmd is sheets_create:
+        payload = {"user_google_email": email, "title": args.title}
+        if args.sheet_name:
+            payload["sheet_names"] = [args.sheet_name]
+        txt = _mcp_call("create_spreadsheet", payload)
+        print(json.dumps({"mcp_tool": "create_spreadsheet", "raw": txt}, indent=2, ensure_ascii=False))
+        return True
+    if cmd is docs_get:
+        txt = _mcp_call("get_doc_content", {"user_google_email": email, "document_id": args.doc_id})
+        print(json.dumps({"id": args.doc_id, "mcp_tool": "get_doc_content", "raw": txt}, indent=2, ensure_ascii=False))
+        return True
+    if cmd is docs_create:
+        payload = {"user_google_email": email, "title": args.title}
+        if args.body:
+            payload["content"] = args.body
+        txt = _mcp_call("create_doc", payload)
+        print(json.dumps({"mcp_tool": "create_doc", "raw": txt}, indent=2, ensure_ascii=False))
+        return True
+    if cmd is docs_append:
+        txt = _mcp_call("modify_doc_text", {"user_google_email": email, "document_id": args.doc_id, "text": args.text})
+        print(json.dumps({"id": args.doc_id, "mcp_tool": "modify_doc_text", "raw": txt}, indent=2, ensure_ascii=False))
+        return True
+    return False
 
 
 def _gws_env() -> dict[str, str]:
@@ -1313,6 +1530,8 @@ def main():
     p.set_defaults(func=docs_append)
 
     args = parser.parse_args()
+    if _try_mcp_dispatch(args):
+        return
     args.func(args)
 
 
