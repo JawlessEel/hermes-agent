@@ -289,3 +289,31 @@ def test_docs_append_carries_tab_id_and_refuses_ambiguous_writes(api_module, mon
         api_module.docs_append(types.SimpleNamespace(doc_id="doc1", text="more", tab=None))
     err = json.loads(capsys.readouterr().err)
     assert "tabs" in err and len(err["tabs"]) == 3
+
+
+def test_mcp_dispatch_routes_without_googleapiclient(api_module, monkeypatch, capsys):
+    """When gws binary is absent, Gmail/Drive/Sheets/Docs route via /google-workspace/mcp."""
+    monkeypatch.setattr(api_module, "_gws_binary", lambda: None)
+    monkeypatch.setenv("HERMES_GWS_MCP_URL", "http://127.0.0.1:8799/mcp")
+    monkeypatch.setenv("HERMES_GWS_EMAIL", "jawlesseel@gmail.com")
+    called = []
+
+    def fake_mcp_call(tool_name, arguments):
+        called.append((tool_name, arguments))
+        return f"ok:{tool_name}"
+
+    monkeypatch.setattr(api_module, "_mcp_call", fake_mcp_call)
+    assert api_module._try_mcp_dispatch(types.SimpleNamespace(func=api_module.gmail_search, query="is:unread", max=5))
+    assert api_module._try_mcp_dispatch(types.SimpleNamespace(func=api_module.drive_search, query="name = 'test'", max=3))
+    assert api_module._try_mcp_dispatch(types.SimpleNamespace(func=api_module.sheets_get, sheet_id="s1", range="A1:B2"))
+    assert api_module._try_mcp_dispatch(types.SimpleNamespace(func=api_module.docs_create, title="Doc", body="Hi"))
+    capsys.readouterr()
+
+    assert [c[0] for c in called] == [
+        "search_gmail_messages",
+        "search_drive_files",
+        "read_sheet_values",
+        "create_doc",
+    ]
+    assert all(c[1]["user_google_email"] == "jawlesseel@gmail.com" for c in called)
+    assert not api_module._try_mcp_dispatch(types.SimpleNamespace(func=api_module.calendar_list))
