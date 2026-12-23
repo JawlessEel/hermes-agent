@@ -3,9 +3,14 @@
 from __future__ import annotations
 
 import base64
+import http.client
+import io
 import sys
+import urllib.error
 import urllib.parse
+from email.message import Message
 from pathlib import Path
+from unittest.mock import Mock
 
 import pytest
 
@@ -147,8 +152,13 @@ def test_the_head_needs_a_named_standing_approval_on_a_pr_into_main(monkeypatch)
     head = {"plugin-catalog/x.yaml": base["plugin-catalog/x.yaml"] + "tier: verified\n"}
     promotion = [{"filename": "plugin-catalog/x.yaml", "status": "modified"}]
     side = _pr(8, [], [], into="side", fork=True, indexed=False)
-    fetch, posted = _github(base, head, [side])
-    assert _status(monkeypatch, fetch, posted, relayed=8) == "pending"  # no verdict to give
+    # A stacked PR alone (into a side branch, nothing into main at its head) gets no status at
+    # all: a pending nobody settles would hang its checks forever.
+    for stacked in (side, _pr(8, [], [], into="side")):
+        fetch, posted = _github(base, head, [stacked])
+        monkeypatch.setenv("GITHUB_REPOSITORY", "o/r")
+        assert gate.main(["--sha", "h", "--base", "main", "--relay-title", "Relay PR 8"], fetch=fetch) == 0
+        assert posted == []
     for reviewer, expected in ((OTHER, "failure"), (MARK, "success")):
         gated = _pr(7, promotion, [review(reviewer, "APPROVED")], fork=True, indexed=False)
         fetch, posted = _github(base, head, [side, gated])
@@ -210,3 +220,45 @@ def test_a_reviewed_entry_needs_approval_for_any_change_beyond_display_keys(chan
     reviewed = {"name": "p", "repo": "https://github.com/o/p", "sha": "a" * 40, "subdir": "plugins/p",
                 "reviewed_scan_findings": [{"pattern_id": "env_exfil_curl", "file": "SKILL.md", "lines": [4], "reason": "r"}]}
     assert (gate._grant(reviewed, {**reviewed, **change}) is not None) is gated
+
+
+@pytest.mark.parametrize("method,error", [
+    ("GET", http.client.RemoteDisconnected("Remote end closed connection without response")),
+    ("POST", urllib.error.HTTPError("url", 502, "Bad Gateway", Message(), None)),
+    ("GET", urllib.error.HTTPError("url", 503, "Service Unavailable", Message(), None)),
+])
+def test_verdict_replays_only_the_failed_request(monkeypatch, method, error):
+    class Response(io.BytesIO):
+        status = 201 if method == "POST" else 200
+
+    response = Response(b'{}')
+    opened = Mock(side_effect=[error, response])
+    monkeypatch.setattr(gate.urllib.request, "urlopen", opened)
+    monkeypatch.setattr(gate.time, "sleep", lambda _: None)
+    assert gate.github_fetch("test")(method, "/repos/o/r/statuses/sha", {}) == (response.status, {})
+    assert opened.call_count == 2
+    assert opened.call_args_list[0] == opened.call_args_list[1]
+
+
+def test_verdict_does_not_retry_a_permissions_error(monkeypatch):
+    opened = Mock(side_effect=urllib.error.HTTPError("url", 403, "Forbidden", Message(), None))
+    monkeypatch.setattr(gate.urllib.request, "urlopen", opened)
+    with pytest.raises(urllib.error.HTTPError, match="403"):
+        gate.github_fetch("test")("GET", "/repos/o/r", None)
+    opened.assert_called_once()
+
+
+def test_a_failed_first_lookup_still_blocks_the_head_before_dying(monkeypatch):
+    # A withdrawn approval relays a run; if its first read fails, the older green must not stand.
+    posted: list[dict] = []
+
+    def fetch(method, path, body):
+        if method == "POST":
+            posted.append(body)
+            return 201, {}
+        raise urllib.error.HTTPError("url", 403, "Forbidden", Message(), None)
+
+    monkeypatch.setenv("GITHUB_REPOSITORY", "o/r")
+    with pytest.raises(urllib.error.HTTPError):
+        gate.main(["--sha", "h", "--base", "main", "--relay-title", "Relay PR 7"], fetch=fetch)
+    assert [p["state"] for p in posted] == ["pending"]
